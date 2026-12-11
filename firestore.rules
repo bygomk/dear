@@ -1,0 +1,673 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'bygomk@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() >= 3 && code.size() <= 64 && code.matches('^[A-Z0-9-]+$');
+    }
+
+    function isValidHandle(handle) {
+      return handle is string && handle.size() >= 2 && handle.size() <= 24 && handle.matches('^[a-z0-9_.-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidInkColor(val) {
+      return val is string && (val == 'carbon' || val == 'cobalt' || val == 'crimson');
+    }
+
+    function isValidProfileEmblem(val) {
+      return val is string && (val == 'nib' || val == 'feather' || val == 'coffee' || val == 'moon' || val == 'lamp' || val == 'bookmark');
+    }
+
+    function isValidProfileTint(val) {
+      return val is string && (val == 'brass' || val == 'crimson' || val == 'cobalt' || val == 'sage');
+    }
+
+    function isValidAvatarUrl(val) {
+      return val is string
+        && val.size() <= 65000
+        && (val == '' || val.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'handle', 'displayName', 'email', 'inkColor', 'readReceiptsEnabled', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'handle', 'displayName', 'bio', 'avatarUrl', 'emblem', 'emblemTint', 'email', 'inkColor', 'readReceiptsEnabled', 'betaNoticeSeen', 'seenUpdateVersion', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidHandle(data.handle)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 80))
+        && (!('avatarUrl' in data) || isValidAvatarUrl(data.avatarUrl))
+        && (!('emblem' in data) || isValidProfileEmblem(data.emblem))
+        && (!('emblemTint' in data) || isValidProfileTint(data.emblemTint))
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && isValidInkColor(data.inkColor)
+        && data.readReceiptsEnabled is bool
+        && (!('betaNoticeSeen' in data) || data.betaNoticeSeen is bool)
+        && (!('seenUpdateVersion' in data) || (data.seenUpdateVersion is string && data.seenUpdateVersion.size() >= 1 && data.seenUpdateVersion.size() <= 24 && data.seenUpdateVersion.matches('^[0-9a-zA-Z._-]+$')))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicHandle(data, handle) {
+      return data.keys().hasAll(['uid', 'handle', 'displayName', 'inkColor', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'handle', 'displayName', 'bio', 'avatarUrl', 'emblem', 'emblemTint', 'inkColor', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.handle == handle
+        && isValidHandle(data.handle)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 80))
+        && (!('avatarUrl' in data) || isValidAvatarUrl(data.avatarUrl))
+        && (!('emblem' in data) || isValidProfileEmblem(data.emblem))
+        && (!('emblemTint' in data) || isValidProfileTint(data.emblemTint))
+        && isValidInkColor(data.inkColor)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPinnedMessage(pinned, memberIds) {
+      return pinned is map
+        && pinned.keys().hasAll(['messageId', 'senderId', 'senderName', 'text', 'inkColor', 'pinnedBy'])
+        && pinned.keys().hasOnly(['messageId', 'senderId', 'senderName', 'text', 'inkColor', 'hasPhoto', 'pinnedBy', 'pinnedAt'])
+        && isValidId(pinned.messageId)
+        && isValidId(pinned.senderId)
+        && pinned.senderId in memberIds
+        && pinned.senderName is string && pinned.senderName.size() >= 1 && pinned.senderName.size() <= 40
+        && pinned.text is string && pinned.text.size() >= 1 && pinned.text.size() <= 240
+        && isValidInkColor(pinned.inkColor)
+        && (!('hasPhoto' in pinned) || pinned.hasPhoto is bool)
+        && isValidId(pinned.pinnedBy)
+        && pinned.pinnedBy in memberIds
+        && (!('pinnedAt' in pinned) || pinned.pinnedAt == request.time || pinned.pinnedAt is timestamp);
+    }
+
+    function isValidPinnedDoc(data, roomCode) {
+      return data.keys().hasAll(['roomCode', 'messageId', 'senderId', 'senderName', 'text', 'inkColor', 'memberIds', 'pinnedBy', 'pinnedAt'])
+        && data.keys().hasOnly(['roomCode', 'messageId', 'senderId', 'senderName', 'text', 'inkColor', 'hasPhoto', 'memberIds', 'pinnedBy', 'pinnedAt'])
+        && data.roomCode == roomCode
+        && isValidRoomCode(data.roomCode)
+        && isValidId(data.messageId)
+        && isValidId(data.senderId)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 40
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 240
+        && isValidInkColor(data.inkColor)
+        && (!('hasPhoto' in data) || data.hasPhoto is bool)
+        && data.memberIds is list
+        && (data.memberIds.size() == 1 || data.memberIds.size() == 2)
+        && data.memberIds[0] is string
+        && (data.memberIds.size() == 1 || data.memberIds[1] is string)
+        && data.senderId in data.memberIds
+        && isValidId(data.pinnedBy)
+        && data.pinnedBy == request.auth.uid
+        && data.pinnedBy in data.memberIds
+        && data.pinnedAt == request.time;
+    }
+
+    function isSelfTypingCursorChange(oldData, newData) {
+      return (
+        !('typingCursors' in oldData)
+          ? ('typingCursors' in newData && newData.typingCursors.keys().hasOnly([request.auth.uid]))
+          : ('typingCursors' in newData && newData.typingCursors.diff(oldData.typingCursors).affectedKeys().hasOnly([request.auth.uid]))
+      )
+      && (!(request.auth.uid in newData.typingCursors) || newData.typingCursors[request.auth.uid] == request.time);
+    }
+
+    function isValidRoom(data, roomCode) {
+      return data.keys().hasAll([
+          'code',
+          'title',
+          'kind',
+          'ownerId',
+          'memberIds',
+          'participantNames',
+          'participantHandles',
+          'readCursors',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code',
+          'title',
+          'titleAr',
+          'kind',
+          'ownerId',
+          'memberIds',
+          'participantNames',
+          'participantHandles',
+          'readCursors',
+          'readMessageCounts',
+          'typingCursors',
+          'pinnedMessage',
+          'messageCount',
+          'lastMessagePreview',
+          'lastSenderId',
+          'lastMessageAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.code == roomCode
+        && isValidRoomCode(data.code)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && (!('titleAr' in data) || (data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 80))
+        && (data.kind == 'direct' || data.kind == 'notes')
+        && isValidId(data.ownerId)
+        && data.memberIds is list
+        && data.participantNames is map
+        && data.participantNames.keys().hasAll(data.memberIds)
+        && data.participantNames.keys().hasOnly(data.memberIds)
+        && data.participantHandles is map
+        && data.participantHandles.keys().hasAll(data.memberIds)
+        && data.participantHandles.keys().hasOnly(data.memberIds)
+        && data.readCursors is map
+        && data.readCursors.keys().hasOnly(data.memberIds)
+        && (!('readMessageCounts' in data) || (data.readMessageCounts is map && data.readMessageCounts.keys().hasOnly(data.memberIds)))
+        && (!('typingCursors' in data) || (data.typingCursors is map && data.typingCursors.keys().hasOnly(data.memberIds)))
+        && (
+          (data.kind == 'notes'
+            && data.memberIds.size() == 1
+            && data.memberIds[0] is string
+            && data.memberIds[0] == data.ownerId
+            && data.participantNames[data.memberIds[0]] is string
+            && data.participantNames[data.memberIds[0]].size() >= 1
+            && data.participantNames[data.memberIds[0]].size() <= 40
+            && isValidHandle(data.participantHandles[data.memberIds[0]])
+            && data.readCursors.keys().size() == 0
+            && (!('readMessageCounts' in data) || data.readMessageCounts.keys().size() == 0)
+            && (!('typingCursors' in data) || data.typingCursors.keys().size() == 0))
+          ||
+          (data.kind == 'direct'
+            && data.memberIds.size() == 2
+            && data.memberIds[0] is string && data.memberIds[1] is string
+            && data.memberIds[0] != data.memberIds[1]
+            && data.participantNames[data.memberIds[0]] is string
+            && data.participantNames[data.memberIds[0]].size() >= 1
+            && data.participantNames[data.memberIds[0]].size() <= 40
+            && data.participantNames[data.memberIds[1]] is string
+            && data.participantNames[data.memberIds[1]].size() >= 1
+            && data.participantNames[data.memberIds[1]].size() <= 40
+            && isValidHandle(data.participantHandles[data.memberIds[0]])
+            && isValidHandle(data.participantHandles[data.memberIds[1]])
+            && (!(data.memberIds[0] in data.readCursors) || data.readCursors[data.memberIds[0]] is timestamp)
+            && (!(data.memberIds[1] in data.readCursors) || data.readCursors[data.memberIds[1]] is timestamp)
+            && (!('readMessageCounts' in data) || (
+              (!(data.memberIds[0] in data.readMessageCounts) || (data.readMessageCounts[data.memberIds[0]] is int && data.readMessageCounts[data.memberIds[0]] >= 0))
+              && (!(data.memberIds[1] in data.readMessageCounts) || (data.readMessageCounts[data.memberIds[1]] is int && data.readMessageCounts[data.memberIds[1]] >= 0))
+            ))
+            && (!('typingCursors' in data) || (
+              (!(data.memberIds[0] in data.typingCursors) || data.typingCursors[data.memberIds[0]] is timestamp)
+              && (!(data.memberIds[1] in data.typingCursors) || data.typingCursors[data.memberIds[1]] is timestamp)
+            )))
+        )
+        && (!('pinnedMessage' in data) || isValidPinnedMessage(data.pinnedMessage, data.memberIds))
+        && data.messageCount is int && data.messageCount >= 0
+        && (!('lastMessagePreview' in data) || (data.lastMessagePreview is string && data.lastMessagePreview.size() <= 120))
+        && (!('lastSenderId' in data) || (isValidId(data.lastSenderId) && data.lastSenderId in data.memberIds))
+        && (!('lastMessageAt' in data) || data.lastMessageAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function getRoomDoc(roomCode) {
+      return get(/databases/$(database)/documents/rooms/$(roomCode));
+    }
+
+    function isRoomMember(roomCode) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/rooms/$(roomCode))
+        && request.auth.uid in getRoomDoc(roomCode).data.memberIds;
+    }
+
+    function isValidReplySnapshot(reply) {
+      return reply is map
+        && reply.keys().hasAll(['messageId', 'senderId', 'senderName', 'text'])
+        && reply.keys().hasOnly(['messageId', 'senderId', 'senderName', 'text'])
+        && isValidId(reply.messageId)
+        && isValidId(reply.senderId)
+        && reply.senderName is string && reply.senderName.size() >= 1 && reply.senderName.size() <= 40
+        && reply.text is string && reply.text.size() >= 1 && reply.text.size() <= 240;
+    }
+
+    function isValidPhotoRef(photo) {
+      return photo is map
+        && photo.keys().hasAll(['mediaId', 'width', 'height'])
+        && photo.keys().hasOnly(['mediaId', 'width', 'height'])
+        && isValidId(photo.mediaId)
+        && photo.width is int && photo.width >= 32 && photo.width <= 2048
+        && photo.height is int && photo.height >= 32 && photo.height <= 2048;
+    }
+
+    function isValidMessageLikesList(likes, memberIds) {
+      return likes is list
+        && likes.size() <= 2
+        && memberIds.hasAll(likes)
+        && (likes.size() < 1 || (likes[0] is string && isValidId(likes[0])))
+        && (likes.size() < 2 || (likes[1] is string && isValidId(likes[1]) && likes[0] != likes[1]));
+    }
+
+    function isSelfLikeToggle(oldLikes, newLikes) {
+      return (
+        !(request.auth.uid in oldLikes)
+        && (request.auth.uid in newLikes)
+        && newLikes.size() == oldLikes.size() + 1
+        && newLikes.hasAll(oldLikes)
+      ) || (
+        (request.auth.uid in oldLikes)
+        && !(request.auth.uid in newLikes)
+        && newLikes.size() + 1 == oldLikes.size()
+        && oldLikes.hasAll(newLikes)
+      );
+    }
+
+    function isValidMessageStructure(data, roomCode, messageId) {
+      return data.keys().hasAll(['id', 'roomCode', 'senderId', 'senderName', 'senderHandle', 'text', 'inkColor', 'memberIds', 'createdAt'])
+        && data.keys().hasOnly(['id', 'roomCode', 'senderId', 'senderName', 'senderHandle', 'text', 'inkColor', 'memberIds', 'replyTo', 'photo', 'likedBy', 'createdAt'])
+        && data.id == messageId
+        && data.roomCode == roomCode
+        && isValidId(data.senderId)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 40
+        && isValidHandle(data.senderHandle)
+        && data.text is string && data.text.size() <= 3000
+        && (
+          (!('photo' in data) && data.text.size() >= 1)
+          || ('photo' in data && isValidPhotoRef(data.photo))
+        )
+        && isValidInkColor(data.inkColor)
+        && data.memberIds is list
+        && (data.memberIds.size() == 1 || data.memberIds.size() == 2)
+        && data.memberIds[0] is string
+        && (data.memberIds.size() == 1 || data.memberIds[1] is string)
+        && data.senderId in data.memberIds
+        && (!('replyTo' in data) || isValidReplySnapshot(data.replyTo))
+        && (!('likedBy' in data) || isValidMessageLikesList(data.likedBy, data.memberIds))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMessage(data, roomCode, messageId) {
+      return isValidMessageStructure(data, roomCode, messageId)
+        && data.senderId == request.auth.uid
+        && (!('likedBy' in data) || data.likedBy.size() == 0)
+        && data.createdAt == request.time;
+    }
+
+    function isValidRoomSecret(data, roomCode, secretId) {
+      return secretId == 'mediaKey'
+        && data.keys().hasAll(['roomCode', 'keyB64', 'memberIds', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['roomCode', 'keyB64', 'memberIds', 'createdBy', 'createdAt'])
+        && data.roomCode == roomCode
+        && data.createdBy == request.auth.uid
+        && data.keyB64 is string && data.keyB64.size() >= 32 && data.keyB64.size() <= 128
+        && data.keyB64.matches('^[A-Za-z0-9+/=]+$')
+        && data.memberIds is list
+        && (data.memberIds.size() == 1 || data.memberIds.size() == 2)
+        && data.createdAt == request.time;
+    }
+
+    function isValidEncryptedMedia(data, roomCode, mediaId) {
+      return data.keys().hasAll(['id', 'roomCode', 'senderId', 'memberIds', 'mimeType', 'iv', 'ciphertext', 'width', 'height', 'createdAt'])
+        && data.keys().hasOnly(['id', 'roomCode', 'senderId', 'memberIds', 'mimeType', 'iv', 'ciphertext', 'width', 'height', 'createdAt'])
+        && data.id == mediaId
+        && data.roomCode == roomCode
+        && data.senderId == request.auth.uid
+        && (data.mimeType == 'image/webp' || data.mimeType == 'image/jpeg')
+        && data.iv is string && data.iv.size() >= 12 && data.iv.size() <= 48 && data.iv.matches('^[A-Za-z0-9+/=]+$')
+        && data.ciphertext is string && data.ciphertext.size() >= 16 && data.ciphertext.size() <= 360000 && data.ciphertext.matches('^[A-Za-z0-9+/=]+$')
+        && data.width is int && data.width >= 32 && data.width <= 2048
+        && data.height is int && data.height >= 32 && data.height <= 2048
+        && data.memberIds is list
+        && (data.memberIds.size() == 1 || data.memberIds.size() == 2)
+        && data.createdAt == request.time;
+    }
+
+    function isValidFeedback(data, feedbackId) {
+      return data.keys().hasAll(['id', 'userId', 'handle', 'displayName', 'text', 'language', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'handle', 'displayName', 'text', 'language', 'createdAt'])
+        && data.id == feedbackId
+        && data.userId == request.auth.uid
+        && isValidHandle(data.handle)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
+        && (data.language == 'ar' || data.language == 'en')
+        && data.createdAt == request.time;
+    }
+
+    function isValidSealedPushToken(val) {
+      return val is string
+        && val.size() >= 32
+        && val.size() <= 1500
+        && val.matches('^v1\\.[a-f0-9]{12}\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$');
+    }
+
+    function isValidPushRegistration(data, userId) {
+      return data.keys().hasAll(['uid', 'tokens', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'tokens', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.tokens is list
+        && data.tokens.size() <= 5
+        && (data.tokens.size() < 1 || isValidSealedPushToken(data.tokens[0]))
+        && (data.tokens.size() < 2 || isValidSealedPushToken(data.tokens[1]))
+        && (data.tokens.size() < 3 || isValidSealedPushToken(data.tokens[2]))
+        && (data.tokens.size() < 4 || isValidSealedPushToken(data.tokens[3]))
+        && (data.tokens.size() < 5 || isValidSealedPushToken(data.tokens[4]))
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['handle', 'displayName', 'bio', 'avatarUrl', 'inkColor', 'readReceiptsEnabled', 'betaNoticeSeen', 'seenUpdateVersion', 'updatedAt']);
+      allow delete: if isEmailVerified()
+        && isValidId(userId)
+        && resource != null
+        && request.auth.uid == userId
+        && existing().uid == request.auth.uid;
+    }
+
+    match /publicHandles/{handle} {
+      allow get: if isSignedIn() && isValidHandle(handle);
+      allow list: if false;
+      allow create: if isEmailVerified()
+        && isValidHandle(handle)
+        && isValidPublicHandle(incoming(), handle);
+      allow update: if isEmailVerified()
+        && isValidHandle(handle)
+        && existing().uid == request.auth.uid
+        && isValidPublicHandle(incoming(), handle)
+        && incoming().uid == existing().uid
+        && incoming().handle == existing().handle
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'bio', 'avatarUrl', 'inkColor', 'updatedAt']);
+      allow delete: if isEmailVerified()
+        && isValidHandle(handle)
+        && existing().uid == request.auth.uid;
+    }
+
+    match /rooms/{roomCode} {
+      allow get: if isSignedIn()
+        && isValidRoomCode(roomCode)
+        && (resource == null || request.auth.uid in existing().memberIds);
+      allow list: if isSignedIn()
+        && request.auth.uid in resource.data.memberIds;
+      allow create: if isEmailVerified()
+        && isValidRoomCode(roomCode)
+        && isValidRoom(incoming(), roomCode)
+        && incoming().ownerId == request.auth.uid
+        && request.auth.uid in incoming().memberIds
+        && exists(/databases/$(database)/documents/users/$(incoming().memberIds[0]))
+        && (incoming().kind == 'notes' || exists(/databases/$(database)/documents/users/$(incoming().memberIds[1])))
+        && incoming().readCursors.keys().size() == 0
+        && (!('readMessageCounts' in incoming()) || incoming().readMessageCounts.keys().size() == 0)
+        && !('typingCursors' in incoming())
+        && !('pinnedMessage' in incoming())
+        && !('lastSenderId' in incoming())
+        && !('lastMessageAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidRoomCode(roomCode)
+        && isValidRoom(incoming(), roomCode)
+        && incoming().code == existing().code
+        && incoming().kind == existing().kind
+        && incoming().ownerId == existing().ownerId
+        && incoming().memberIds == existing().memberIds
+        && incoming().createdAt == existing().createdAt
+        && request.auth.uid in existing().memberIds
+        && (
+          // Action 1: Member updates latest message summary after stamping (optionally clearing own typing cursor)
+          (incoming().updatedAt == request.time
+            && incoming().messageCount == existing().messageCount + 1
+            && incoming().lastSenderId == request.auth.uid
+            && incoming().lastMessageAt == request.time
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'lastMessagePreview', 'lastSenderId', 'lastMessageAt', 'updatedAt'])
+              || (
+                incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'lastMessagePreview', 'lastSenderId', 'lastMessageAt', 'typingCursors', 'updatedAt'])
+                && isSelfTypingCursorChange(existing(), incoming())
+                && !(request.auth.uid in incoming().typingCursors)
+              )
+            ))
+          ||
+          // Action 2: Member updates ONLY their own read cursor timestamp and read message count
+          (incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['readCursors', 'readMessageCounts', 'updatedAt'])
+            && incoming().readCursors.diff(existing().readCursors).affectedKeys().hasOnly([request.auth.uid])
+            && incoming().readCursors[request.auth.uid] == request.time
+            && (
+              !('readMessageCounts' in incoming())
+              || (
+                !('readMessageCounts' in existing())
+                  ? (incoming().readMessageCounts.keys().hasOnly([request.auth.uid])
+                      && incoming().readMessageCounts[request.auth.uid] is int
+                      && incoming().readMessageCounts[request.auth.uid] >= 0
+                      && incoming().readMessageCounts[request.auth.uid] <= existing().messageCount)
+                  : (incoming().readMessageCounts.diff(existing().readMessageCounts).affectedKeys().hasOnly([request.auth.uid])
+                      && (!(request.auth.uid in incoming().readMessageCounts.diff(existing().readMessageCounts).affectedKeys())
+                        || (incoming().readMessageCounts[request.auth.uid] is int
+                            && incoming().readMessageCounts[request.auth.uid] >= 0
+                            && incoming().readMessageCounts[request.auth.uid] <= existing().messageCount)))
+              )
+            ))
+          ||
+          // Action 3: Member refreshes ONLY their own displayName / handle snapshot in the thread
+          (incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['participantNames', 'participantHandles', 'updatedAt'])
+            && incoming().participantNames.diff(existing().participantNames).affectedKeys().hasOnly([request.auth.uid])
+            && incoming().participantHandles.diff(existing().participantHandles).affectedKeys().hasOnly([request.auth.uid]))
+          ||
+          // Action 4: Member rolls back message summary after deleting a message (and unpins if deleted message was pinned)
+          (incoming().updatedAt == request.time
+            && incoming().messageCount is int
+            && incoming().messageCount >= 0
+            && incoming().messageCount < existing().messageCount
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'lastMessagePreview', 'lastSenderId', 'lastMessageAt', 'updatedAt'])
+              || (
+                incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'lastMessagePreview', 'lastSenderId', 'lastMessageAt', 'pinnedMessage', 'updatedAt'])
+                && !('pinnedMessage' in incoming())
+              )
+            ))
+          ||
+          // Action 5: Direct thread member updates ONLY their own live typing cursor timestamp
+          (existing().kind == 'direct'
+            && incoming().updatedAt == existing().updatedAt
+            && incoming().diff(existing()).affectedKeys().hasOnly(['typingCursors'])
+            && isSelfTypingCursorChange(existing(), incoming()))
+          ||
+          // Action 6: Member pins or unpins a message with a paperclip
+          (incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['pinnedMessage', 'updatedAt'])
+            && (
+              !('pinnedMessage' in incoming())
+              || (
+                incoming().pinnedMessage.pinnedBy == request.auth.uid
+                && (!('pinnedAt' in incoming().pinnedMessage)
+                    || incoming().pinnedMessage.pinnedAt == request.time
+                    || incoming().pinnedMessage.pinnedAt is timestamp)
+              )
+            ))
+        );
+      allow delete: if isEmailVerified()
+        && isValidRoomCode(roomCode)
+        && resource != null
+        && request.auth.uid in existing().memberIds
+        && (
+          existing().kind == 'direct'
+          || (existing().kind == 'notes' && existing().ownerId == request.auth.uid)
+        );
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomCode)
+          && isValidId(messageId)
+          && isRoomMember(roomCode);
+        allow list: if isSignedIn()
+          && request.auth.uid in resource.data.memberIds;
+        allow create: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && isValidId(messageId)
+          && isValidMessage(incoming(), roomCode, messageId)
+          && isRoomMember(roomCode)
+          && incoming().memberIds == getRoomDoc(roomCode).data.memberIds;
+        allow update: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && isValidId(messageId)
+          && resource != null
+          && isValidMessageStructure(incoming(), roomCode, messageId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['likedBy'])
+          && isRoomMember(roomCode)
+          && request.auth.uid in existing().memberIds
+          && incoming().createdAt == existing().createdAt
+          && isValidMessageLikesList(incoming().likedBy, existing().memberIds)
+          && isSelfLikeToggle(
+            ('likedBy' in existing() && existing().likedBy is list) ? existing().likedBy : [],
+            incoming().likedBy
+          );
+        allow delete: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && isValidId(messageId)
+          && resource != null
+          && isRoomMember(roomCode)
+          && request.auth.uid in existing().memberIds;
+      }
+
+      match /pinned/{pinnedId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomCode)
+          && pinnedId == 'current'
+          && isRoomMember(roomCode);
+        allow list: if false;
+        allow create: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && pinnedId == 'current'
+          && isValidPinnedDoc(incoming(), roomCode)
+          && isRoomMember(roomCode)
+          && incoming().memberIds == getRoomDoc(roomCode).data.memberIds;
+        allow update: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && pinnedId == 'current'
+          && resource != null
+          && isValidPinnedDoc(incoming(), roomCode)
+          && isRoomMember(roomCode)
+          && incoming().memberIds == getRoomDoc(roomCode).data.memberIds
+          && incoming().roomCode == existing().roomCode
+          && incoming().memberIds == existing().memberIds
+          && incoming().diff(existing()).affectedKeys().hasOnly(['messageId', 'senderId', 'senderName', 'text', 'inkColor', 'hasPhoto', 'pinnedBy', 'pinnedAt']);
+        allow delete: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && pinnedId == 'current'
+          && resource != null
+          && isRoomMember(roomCode);
+      }
+
+      match /secrets/{secretId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomCode)
+          && secretId == 'mediaKey'
+          && isRoomMember(roomCode);
+        allow list: if false;
+        allow create: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && isValidRoomSecret(incoming(), roomCode, secretId)
+          && isRoomMember(roomCode)
+          && incoming().memberIds == getRoomDoc(roomCode).data.memberIds;
+        allow update: if false;
+        allow delete: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && secretId == 'mediaKey'
+          && resource != null
+          && isRoomMember(roomCode)
+          && request.auth.uid in existing().memberIds;
+      }
+
+      match /media/{mediaId} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomCode)
+          && isValidId(mediaId)
+          && isRoomMember(roomCode);
+        allow list: if isSignedIn()
+          && isValidRoomCode(roomCode)
+          && request.auth.uid in resource.data.memberIds;
+        allow create: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && isValidId(mediaId)
+          && isValidEncryptedMedia(incoming(), roomCode, mediaId)
+          && isRoomMember(roomCode)
+          && incoming().memberIds == getRoomDoc(roomCode).data.memberIds;
+        allow update: if false;
+        allow delete: if isEmailVerified()
+          && isValidRoomCode(roomCode)
+          && isValidId(mediaId)
+          && resource != null
+          && isRoomMember(roomCode)
+          && request.auth.uid in existing().memberIds;
+      }
+    }
+
+    match /feedback/{feedbackId} {
+      allow get, list: if isAdmin();
+      allow create: if isEmailVerified()
+        && isValidId(feedbackId)
+        && isValidFeedback(incoming(), feedbackId);
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(feedbackId);
+    }
+
+    match /pushRegistrations/{userId} {
+      allow get: if isEmailVerified() && isValidId(userId);
+      allow list: if false;
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidPushRegistration(incoming(), userId);
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && existing().uid == request.auth.uid
+        && isValidPushRegistration(incoming(), userId);
+      allow delete: if isEmailVerified()
+        && isValidId(userId)
+        && resource != null
+        && request.auth.uid == userId
+        && existing().uid == request.auth.uid;
+    }
+  }
+}
