@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Dear",
+  "description": "Write quiet letters and private notes on tactile paper with mechanical typewriter sound, warm desk lamp lighting, and real-time correspondence in Dear.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

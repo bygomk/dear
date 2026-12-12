@@ -1,1 +1,315 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Platen IBM";
+  src: url("/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: var(--app-cover-height, 100%);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: #141210;
+    color: #ebe2d2;
+    font-family: "Platen IBM", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+html[data-ios-cover="true"] .fixed.inset-0 {
+  top: 0;
+  bottom: auto;
+  height: var(--app-cover-height);
+}
+
+.font-editorial-en {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+.font-editorial-ar {
+  font-family: "Amiri", "Platen IBM", "IBM Plex Sans Arabic", serif;
+}
+
+.font-typewriter-en {
+  font-family: "Courier Prime", "Special Elite", ui-monospace, monospace;
+  letter-spacing: 0.01em;
+}
+
+.font-typewriter-ar {
+  font-family: "Platen IBM", "IBM Plex Sans Arabic", sans-serif;
+  font-size: 13.5px;
+  line-height: 1.72;
+  font-weight: 400;
+  font-feature-settings: "calt" 1, "liga" 1;
+}
+
+.font-typewriter-mono {
+  font-family: "Courier Prime", ui-monospace, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp ribbon-stamped ink impression without expensive SVG filter rasterization */
+.ink-stamp {
+  text-shadow:
+    0 0 0.35px currentColor,
+    0.35px 0.45px 0px rgba(255, 246, 228, 0.12);
+}
+
+/* Lightweight live-typing impression */
+.ink-stamp-live {
+  text-shadow:
+    0 0 0.2px currentColor,
+    0.3px 0.4px 0px rgba(255, 246, 228, 0.1);
+}
+
+/* Tactile recycled cotton/kraft paper pulp flecks and organic short fibers (zero feTurbulence overhead) */
+.paper-fibers {
+  background-image:
+    radial-gradient(rgba(30, 24, 16, 0.045) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(237, 225, 201, 0.04) 0.75px, transparent 0.75px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%231e1810' opacity='0.38'%3E%3Ccircle cx='18' cy='31' r='0.85'/%3E%3Ccircle cx='64' cy='19' r='0.6'/%3E%3Ccircle cx='112' cy='48' r='0.95'/%3E%3Ccircle cx='178' cy='27' r='0.7'/%3E%3Ccircle cx='216' cy='42' r='0.9'/%3E%3Ccircle cx='42' cy='94' r='0.95'/%3E%3Ccircle cx='96' cy='117' r='0.65'/%3E%3Ccircle cx='149' cy='88' r='0.85'/%3E%3Ccircle cx='205' cy='102' r='1.0'/%3E%3Ccircle cx='28' cy='173' r='0.8'/%3E%3Ccircle cx='87' cy='191' r='0.95'/%3E%3Ccircle cx='141' cy='165' r='0.65'/%3E%3Ccircle cx='197' cy='182' r='0.9'/%3E%3Ccircle cx='21' cy='222' r='0.95'/%3E%3Ccircle cx='132' cy='218' r='0.8'/%3E%3Ccircle cx='186' cy='229' r='1.0'/%3E%3C/g%3E%3Cg fill='%23ede1c9' opacity='0.18'%3E%3Ccircle cx='51' cy='58' r='0.75'/%3E%3Ccircle cx='164' cy='52' r='0.85'/%3E%3Ccircle cx='69' cy='148' r='0.85'/%3E%3Ccircle cx='178' cy='141' r='0.7'/%3E%3Ccircle cx='219' cy='214' r='0.9'/%3E%3Ccircle cx='108' cy='228' r='0.8'/%3E%3C/g%3E%3Cg stroke='%231d170f' stroke-width='0.7' stroke-linecap='round' opacity='0.3'%3E%3Cpath d='M52 63l4.2 1.6'/%3E%3Cpath d='M129 144l-3.6 2.1'/%3E%3Cpath d='M167 61l3.1-2.2'/%3E%3Cpath d='M74 152l4.4 0.9'/%3E%3Cpath d='M201 119l-3.8-1.7'/%3E%3Cpath d='M114 221l-4.1 1.4'/%3E%3Cpath d='M36 214l3.9-1.9'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 11px 11px, 15px 15px, 240px 240px;
+  background-position: 0 0, 5px 6px, 0 0;
+  background-repeat: repeat;
+}
+
+/* Custom thin quiet scrollbar on paper sheet */
+.platen-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.platen-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.platen-scroll::-webkit-scrollbar-thumb {
+  background: rgba(30, 26, 20, 0.22);
+  border-radius: 9999px;
+}
+
+/* Farah Pink World: dusty-rose watercolor backdrop & iOS-inspired translucent glass controls */
+.farah-watercolor-bg {
+  background-color: #c28092;
+  background-image:
+    radial-gradient(ellipse 90% 70% at 18% 12%, rgba(233, 186, 198, 0.65) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 65% at 86% 24%, rgba(169, 98, 120, 0.48) 0%, transparent 58%),
+    radial-gradient(ellipse 85% 75% at 52% 84%, rgba(215, 146, 165, 0.56) 0%, transparent 65%),
+    linear-gradient(160deg, #cf94a4 0%, #b97789 48%, #a66276 100%);
+}
+
+.farah-glass-panel {
+  background: linear-gradient(
+    165deg,
+    rgba(205, 137, 156, 0.84) 0%,
+    rgba(176, 103, 125, 0.88) 54%,
+    rgba(155, 84, 106, 0.92) 100%
+  );
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  border-color: rgba(255, 236, 242, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 249, 0.42),
+    0 20px 52px rgba(84, 29, 47, 0.34);
+}
+
+.farah-glass-card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 238, 243, 0.24) 0%,
+    rgba(196, 122, 143, 0.30) 58%,
+    rgba(164, 88, 111, 0.36) 100%
+  );
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(255, 238, 243, 0.38);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 250, 252, 0.42),
+    inset 0 -1px 2px rgba(114, 44, 66, 0.14),
+    0 10px 26px rgba(90, 32, 50, 0.18);
+}
+
+.farah-glass-btn {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 238, 243, 0.28) 0%,
+    rgba(190, 114, 136, 0.34) 55%,
+    rgba(156, 80, 103, 0.42) 100%
+  );
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255, 240, 245, 0.44);
+  color: #fff8fa;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 2px rgba(118, 46, 68, 0.16),
+    0 6px 18px rgba(88, 30, 48, 0.16);
+}
+
+.farah-glass-btn:hover:not(:disabled) {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 242, 246, 0.40) 0%,
+    rgba(205, 130, 151, 0.44) 55%,
+    rgba(168, 92, 115, 0.50) 100%
+  );
+  border-color: rgba(255, 245, 248, 0.62);
+}
+
+.farah-glass-btn-active {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 247, 250, 0.78) 0%,
+    rgba(252, 224, 233, 0.62) 60%,
+    rgba(242, 198, 212, 0.58) 100%
+  );
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  color: #5b1f33;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    0 6px 18px rgba(96, 32, 52, 0.20);
+}
+
+.farah-glass-btn-active:hover:not(:disabled) {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 250, 252, 0.88) 0%,
+    rgba(254, 232, 239, 0.72) 100%
+  );
+}
+
+.farah-glass-input {
+  background: rgba(255, 238, 244, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 238, 243, 0.38);
+  color: #fff9fb;
+  box-shadow: inset 0 1px 2px rgba(102, 37, 57, 0.14);
+}
+
+.farah-glass-input::placeholder {
+  color: rgba(255, 240, 245, 0.68);
+}
+
+.farah-glass-input:focus {
+  outline: none;
+  border-color: rgba(255, 248, 250, 0.82);
+  background: rgba(255, 240, 245, 0.30);
+}
+
+.farah-paper-fibers {
+  background-image:
+    radial-gradient(rgba(128, 52, 75, 0.045) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(255, 245, 248, 0.09) 0.75px, transparent 0.75px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%238c3e56' opacity='0.22'%3E%3Ccircle cx='18' cy='31' r='0.85'/%3E%3Ccircle cx='64' cy='19' r='0.6'/%3E%3Ccircle cx='112' cy='48' r='0.95'/%3E%3Ccircle cx='178' cy='27' r='0.7'/%3E%3Ccircle cx='216' cy='42' r='0.9'/%3E%3Ccircle cx='42' cy='94' r='0.95'/%3E%3Ccircle cx='96' cy='117' r='0.65'/%3E%3Ccircle cx='149' cy='88' r='0.85'/%3E%3Ccircle cx='205' cy='102' r='1.0'/%3E%3Ccircle cx='28' cy='173' r='0.8'/%3E%3Ccircle cx='87' cy='191' r='0.95'/%3E%3Ccircle cx='141' cy='165' r='0.65'/%3E%3Ccircle cx='197' cy='182' r='0.9'/%3E%3C/g%3E%3Cg fill='%23fff4f7' opacity='0.28'%3E%3Ccircle cx='51' cy='58' r='0.75'/%3E%3Ccircle cx='164' cy='52' r='0.85'/%3E%3Ccircle cx='69' cy='148' r='0.85'/%3E%3Ccircle cx='178' cy='141' r='0.7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 11px 11px, 15px 15px, 240px 240px;
+  background-position: 0 0, 5px 6px, 0 0;
+  background-repeat: repeat;
+}
+
+[data-theme="farah-pink-world"] .platen-scroll::-webkit-scrollbar-thumb {
+  background: rgba(128, 52, 75, 0.28);
+}
+
+@keyframes hammer-strike {
+  0% {
+    transform: translateY(0) scaleY(1);
+  }
+  30% {
+    transform: translateY(-7px) scaleY(1.08);
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.animate-hammer-strike {
+  animation: hammer-strike 68ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ink-press {
+  0% {
+    opacity: 0.55;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-ink-press {
+  animation: ink-press 70ms ease-out;
+}
+
+@keyframes typing-to-message {
+  0% {
+    opacity: 0.48;
+    transform: translateY(8px) scale(0.975);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-typing-to-message {
+  animation: typing-to-message 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left bottom;
+}
+
+@keyframes typing-ink-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0) scale(0.85);
+  }
+  40% {
+    opacity: 0.95;
+    transform: translateY(-2px) scale(1.05);
+  }
+}
+
+.animate-typing-dot {
+  animation: typing-ink-dot 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hammer-strike,
+  .animate-ink-press,
+  .animate-typing-to-message,
+  .animate-typing-dot {
+    animation: none !important;
+  }
+}
+
+/* Prevent iOS Safari / standalone PWA from auto-zooming on any input focus */
+@media (max-width: 1024px), (pointer: coarse), (hover: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+

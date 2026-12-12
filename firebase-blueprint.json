@@ -1,0 +1,546 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile stored per authenticated UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_.-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 65000,
+          "pattern": "^(|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
+        },
+        "emblem": {
+          "type": "string",
+          "enum": ["nib", "feather", "coffee", "moon", "lamp", "bookmark"]
+        },
+        "emblemTint": {
+          "type": "string",
+          "enum": ["brass", "crimson", "cobalt", "sage"]
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "inkColor": {
+          "type": "string",
+          "enum": ["carbon", "cobalt", "crimson"]
+        },
+        "readReceiptsEnabled": {
+          "type": "boolean"
+        },
+        "betaNoticeSeen": {
+          "type": "boolean"
+        },
+        "seenUpdateVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[0-9a-zA-Z._-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "handle", "displayName", "email", "inkColor", "readReceiptsEnabled", "createdAt", "updatedAt"]
+    },
+    "PublicHandle": {
+      "title": "PublicHandle",
+      "description": "Non-PII public handle index mapping exact normalized @usernames to user display metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_.-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 65000,
+          "pattern": "^(|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
+        },
+        "emblem": {
+          "type": "string",
+          "enum": ["nib", "feather", "coffee", "moon", "lamp", "bookmark"]
+        },
+        "emblemTint": {
+          "type": "string",
+          "enum": ["brass", "crimson", "cobalt", "sage"]
+        },
+        "inkColor": {
+          "type": "string",
+          "enum": ["carbon", "cobalt", "crimson"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "handle", "displayName", "inkColor", "updatedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "A 1-on-1 direct typewriter correspondence thread or private single-owner personal notes sheet.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "titleAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["direct", "notes"]
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "Bounded list of 1 participant UID (notes) or 2 participant UIDs (direct)."
+        },
+        "participantNames": {
+          "type": "object",
+          "description": "Map of participant UID to displayName."
+        },
+        "participantHandles": {
+          "type": "object",
+          "description": "Map of participant UID to normalized @handle."
+        },
+        "readCursors": {
+          "type": "object",
+          "description": "Map of participant UID to server timestamp of last read receipt."
+        },
+        "readMessageCounts": {
+          "type": "object",
+          "description": "Map of participant UID to last read messageCount snapshot."
+        },
+        "typingCursors": {
+          "type": "object",
+          "description": "Map of participant UID to server timestamp while actively composing in a direct thread."
+        },
+        "pinnedMessage": {
+          "type": "object",
+          "description": "Optional paperclip-pinned message snapshot (messageId, senderId, senderName, text <= 240 chars, inkColor, hasPhoto, pinnedBy, optional pinnedAt)."
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lastSenderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastMessageAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "kind",
+        "ownerId",
+        "memberIds",
+        "participantNames",
+        "participantHandles",
+        "readCursors",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StampedMessage": {
+      "title": "StampedMessage",
+      "description": "An immutable typewriter message stamped onto a direct correspondence thread.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "senderHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_.-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 3000
+        },
+        "inkColor": {
+          "type": "string",
+          "enum": ["carbon", "cobalt", "crimson"]
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "Snapshot of the 2 participant UIDs for secure list enforcement."
+        },
+        "replyTo": {
+          "type": "object",
+          "description": "Optional quoted message snapshot (messageId, senderId, senderName, text <= 240 chars) when replying to a prior message."
+        },
+        "photo": {
+          "type": "object",
+          "description": "Optional encrypted Polaroid photo reference (mediaId, width, height)."
+        },
+        "likedBy": {
+          "type": "array",
+          "description": "Bounded list (max 2) of room member UIDs who stamped a heart wax seal on this message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "roomCode",
+        "senderId",
+        "senderName",
+        "senderHandle",
+        "text",
+        "inkColor",
+        "memberIds",
+        "createdAt"
+      ]
+    },
+    "PinnedMessage": {
+      "title": "PinnedMessage",
+      "description": "Paperclip-pinned message snapshot stored in a dedicated room subcollection document for reliable cross-member synchronization.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "messageId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "inkColor": {
+          "type": "string",
+          "enum": ["carbon", "cobalt", "crimson"]
+        },
+        "hasPhoto": {
+          "type": "boolean"
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "Snapshot of the room participant UIDs allowed to read and manage this pinned note."
+        },
+        "pinnedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pinnedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomCode",
+        "messageId",
+        "senderId",
+        "senderName",
+        "text",
+        "inkColor",
+        "memberIds",
+        "pinnedBy",
+        "pinnedAt"
+      ]
+    },
+    "RoomMediaSecret": {
+      "title": "RoomMediaSecret",
+      "description": "Immutable per-room symmetric AES-256 key restricted strictly to room members.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "keyB64": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9+/=]+$"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "Participant UIDs allowed to decrypt media in this room."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomCode", "keyB64", "createdBy", "memberIds", "createdAt"]
+    },
+    "EncryptedMedia": {
+      "title": "EncryptedMedia",
+      "description": "EXIF-stripped and client-side AES-256-GCM encrypted Polaroid image payload.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberIds": {
+          "type": "array",
+          "description": "Participant UIDs allowed to access this encrypted Polaroid."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/webp", "image/jpeg"]
+        },
+        "iv": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 48,
+          "pattern": "^[A-Za-z0-9+/=]+$"
+        },
+        "ciphertext": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 360000,
+          "pattern": "^[A-Za-z0-9+/=]+$"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "roomCode", "senderId", "memberIds", "mimeType", "iv", "ciphertext", "width", "height", "createdAt"]
+    },
+    "FeedbackEntry": {
+      "title": "FeedbackEntry",
+      "description": "User-submitted product feedback stored securely in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_.-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ar", "en"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "handle", "displayName", "text", "language", "createdAt"]
+    },
+    "PushRegistration": {
+      "title": "PushRegistration",
+      "description": "Server-sealed opaque Web Push tokens owned strictly by the verified user UID with zero plaintext endpoint or device PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokens": {
+          "type": "array",
+          "description": "Up to 5 AES-256-GCM server-sealed Web Push tokens bound to this user UID."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "tokens", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account documents containing PII (email) and read receipt preference; strictly readable, writable, and deletable only by owner."
+    },
+    "/publicHandles/{handle}": {
+      "schema": { "$ref": "#/entities/PublicHandle" },
+      "description": "Public exact-@username lookup documents with zero PII for direct correspondence discovery."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "1-on-1 direct correspondence threads (deletable by participants) or private personal notes (deletable by owner on account removal)."
+    },
+    "/rooms/{roomCode}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/StampedMessage" },
+      "description": "Stamped messages belonging to a correspondence thread; removable for both participants by thread members."
+    },
+    "/rooms/{roomCode}/pinned/{pinnedId}": {
+      "schema": { "$ref": "#/entities/PinnedMessage" },
+      "description": "Dedicated paperclip-pinned message snapshot (pinnedId == 'current') scoped strictly to room members."
+    },
+    "/rooms/{roomCode}/secrets/{secretId}": {
+      "schema": { "$ref": "#/entities/RoomMediaSecret" },
+      "description": "Per-room AES-256 media encryption key readable only by verified participants of the room."
+    },
+    "/rooms/{roomCode}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/EncryptedMedia" },
+      "description": "Client-encrypted EXIF-stripped Polaroid photos belonging to a thread."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackEntry" },
+      "description": "Feedback notes submitted by verified authenticated users."
+    },
+    "/pushRegistrations/{userId}": {
+      "schema": { "$ref": "#/entities/PushRegistration" },
+      "description": "Encrypted opaque Web Push registration tokens writable and deletable only by the verified owner."
+    }
+  }
+}
